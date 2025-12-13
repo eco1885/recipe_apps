@@ -1,0 +1,82 @@
+<div class="container mx-auto px-4 py-8 max-w-2xl">
+  <div class="bg-white shadow-lg rounded-xl p-8">
+    <div class="flex justify-between items-center mb-6 border-b pb-4">
+      <h1 class="text-2xl font-bold text-gray-800">食材データの編集</h1>
+      <%= link_to '一覧に戻る', admin_ingredients_path, class: "text-gray-500 hover:text-gray-700 text-sm" %>
+    </div>
+
+    <%= form_with(model: [:admin, @ingredient], local: true, class: "space-y-6") do |f| %>
+      
+      <% if @ingredient.errors.any? %>
+        <div class="p-4 bg-red-50 text-red-700 rounded-lg">
+          <ul class="list-disc list-inside">
+            <% @ingredient.errors.full_messages.each do |msg| %>
+              <li><%= msg %></li>
+            <% end %>
+          </ul>
+        </div>
+      <% end %>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-6">
+        <div>
+          <%= f.label :name, "食材名", class: "block text-sm font-bold text-gray-700 mb-1" %>
+          <%= f.text_field :name, class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-[#d12255] focus:ring-[#d12255]" %>
+        </div>
+        <div>
+          <%= f.label :category, "カテゴリ", class: "block text-sm font-bold text-gray-700 mb-1" %>
+          <%= f.select :category, 
+              ['野菜', '肉', '魚介', '卵・大豆製品', '乳製品', '果物', '穀物', '調味料', 'スパイス', '海藻・乾物', '加工食品', 'その他'], 
+              { include_blank: '選択してください' }, 
+              class: "w-full rounded-lg border-gray-300 shadow-sm focus:border-[#d12255] focus:ring-[#d12255]" 
+          %>
+        </div>
+      </div>
+
+      <div class="bg-gray-50 p-4 rounded-lg border border-gray-200">
+        <h2 class="text-sm font-bold text-gray-700 mb-3">栄養素 (可食部100gあたり)</h2>
+        <div class="grid grid-cols-2 gap-4">
+          <div>
+            <%= f.label :calories_per_100g, "エネルギー (kcal)", class: "block text-xs text-gray-500" %>
+            <%= f.number_field :calories_per_100g, step: "0.1", class: "mt-1 w-full rounded border-gray-300" %>
+          </div>
+          <div>
+            <%= f.label :protein_per_100g, "タンパク質 (g)", class: "block text-xs text-gray-500" %>
+            <%= f.number_field :protein_per_100g, step: "0.1", class: "mt-1 w-full rounded border-gray-300" %>
+          </div>
+          <div>
+            <%= f.label :fat_per_100g, "脂質 (g)", class: "block text-xs text-gray-500" %>
+            <%= f.number_field :fat_per_100g, step: "0.1", class: "mt-1 w-full rounded border-gray-300" %>
+          </div>
+          <div>
+            <%= f.label :carbs_per_100g, "炭水化物 (g)", class: "block text-xs text-gray-500" %>
+            <%= f.number_field :carbs_per_100g, step: "0.1", class: "mt-1 w-full rounded border-gray-300" %>
+          </div>
+        </div>
+      </div>
+
+      <div class="border-t pt-4">
+        <%= f.label :status, "公開ステータス", class: "block text-sm font-bold text-gray-700 mb-2" %>
+        <div class="flex items-center space-x-6">
+           <label class="inline-flex items-center cursor-pointer">
+             <%= f.radio_button :status, :pending, class: "text-yellow-600 focus:ring-yellow-500" %>
+             <span class="ml-2">保留 (Pending)</span>
+           </label>
+           <label class="inline-flex items-center cursor-pointer">
+             <%= f.radio_button :status, :active, class: "text-green-600 focus:ring-green-500" %>
+             <span class="ml-2 font-bold text-green-700">承認・公開 (Active)</span>
+           </label>
+           <label class="inline-flex items-center cursor-pointer">
+             <%= f.radio_button :status, :rejected, class: "text-red-600 focus:ring-red-500" %>
+             <span class="ml-2 text-red-700">却下 (Rejected)</span>
+           </label>
+        </div>
+      </div>
+
+      <div class="flex justify-end pt-4 gap-3">
+        <%= link_to "キャンセル", admin_ingredients_path, class: "bg-gray-200 text-gray-700 px-5 py-2.5 rounded-lg hover:bg-gray-300 transition" %>
+        <%= f.submit "保存する", class: "bg-[#d12255] text-white px-8 py-2.5 rounded-lg shadow hover:bg-[#a81b45] transition cursor-pointer font-bold" %>
+      </div>
+
+    <% end %>
+  </div>
+</div>

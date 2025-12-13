@@ -1,0 +1,63 @@
+<body>
+    <main class="flex-grow flex flex-col items-center p-4 overflow-auto">
+        <div class="w-full max-w-2xl bg-white rounded-3xl shadow-2xl p-8 my-8">
+            <h2 class="text-3xl font-bold text-[#d12255] text-center mb-8">マイ冷蔵庫 🧊</h2>
+            
+            <div class="flex flex-wrap justify-center border-b border-gray-200 mb-6">
+                <button type="button" class="fridge-tab-btn py-3 px-6 text-center text-gray-600 border-b-4 border-transparent hover:border-[#d12255] hover:text-[#d12255] transition duration-200" data-category="野菜">野菜</button>
+                <button type="button" class="fridge-tab-btn py-3 px-6 text-center text-gray-600 border-b-4 border-transparent hover:border-[#d12255] hover:text-[#d12255] transition duration-200" data-category="肉">肉</button>
+                <button type="button" class="fridge-tab-btn py-3 px-6 text-center text-gray-600 border-b-4 border-transparent hover:border-[#d12255] hover:text-[#d12255] transition duration-200" data-category="魚介">魚介</button>
+                <button type="button" class="fridge-tab-btn py-3 px-6 text-center text-gray-600 border-b-4 border-transparent hover:border-[#d12255] hover:text-[#d12255] transition duration-200" data-category="乳製品">乳製品</button>
+                <button type="button" class="fridge-tab-btn py-3 px-6 text-center text-gray-600 border-b-4 border-transparent hover:border-[#d12255] hover:text-[#d12255] transition duration-200" data-category="調味料">調味料</button>
+                <button type="button" class="fridge-tab-btn py-3 px-6 text-center text-gray-600 border-b-4 border-transparent hover:border-[#d12255] hover:text-[#d12255] transition duration-200" data-category="スパイス">スパイス</button>
+            </div>
+
+            <div id="fridge-ingredient-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 gap-4 mb-6">
+                </div>
+
+            <div class="mt-6 border-t pt-6">
+                <label for="fridge-search-input" class="block text-sm font-medium text-gray-700 mb-1">一覧にない食材を追加</label>
+                <div class="relative">
+                    <input type="text" id="fridge-search-input" placeholder="例: 鶏もも肉 250g、牛乳 500cc、卵 6個" class="block w-full px-4 py-3 rounded-xl border-gray-300 shadow-sm focus:ring-[#d12255] focus:border-[#d12255] transition duration-200 text-gray-700">
+                    <ul id="fridge-suggestion-list" class="absolute z-10 w-full bg-white border border-gray-300 rounded-xl shadow-lg mt-1 max-h-48 overflow-y-auto hidden"></ul>
+                </div>
+                <p class="text-xs text-gray-500 mt-1">「食材名 数量 単位」の形式で入力してください（例: **鶏もも肉 250g**、**レタス 0.5個**）</p>
+            </div>
+            
+            <div class="mt-6 border-t pt-6 border-b pb-6">
+                 <h3 class="text-lg font-bold text-gray-700 mb-4">追加予定の食材</h3>
+                 <div id="fridge-selected-ingredients-list" class="flex flex-wrap items-center min-h-[40px] border border-dashed border-gray-300 p-2 rounded-lg bg-gray-50">
+                    <p id="fridge-selected-empty-state" class="text-sm text-gray-400">カードを選択するか、テキストで入力してください</p>
+                 </div>
+            </div>
+            
+            <div class="mt-6">
+                <button id="add-to-fridge-btn" class="w-full bg-[#d12255] text-white font-bold py-3 px-6 rounded-2xl shadow-lg hover:bg-rose-600 transition duration-300 transform hover:scale-105">
+                    冷蔵庫に追加
+                </button>
+            </div>
+
+            <div id="fridge-items-container" class="mt-8 p-6 bg-gray-50 rounded-2xl shadow-inner">
+                <h3 class="text-lg font-bold text-gray-700 mb-4">現在の食材リスト</h3>
+                <ul id="fridge-list-items" class="space-y-3">
+                    <% if @fridge_ingredients.empty? %>
+                        <p id="fridge-empty-state" class="text-gray-400 text-center py-8">冷蔵庫は空です</p>
+                    <% else %>
+                        <% @fridge_ingredients.each do |item| %>
+                            <li class="flex items-center py-2 border-b border-gray-200 last:border-b-0" data-id="<%= item.id %>">
+                                <span class="flex-grow text-gray-800"><%= item.ingredient_name %> (<%= item.quantity %> <%= item.unit %>)</span>
+                                <button data-id="<%= item.id %>" class="remove-fridge-item-btn text-gray-400 hover:text-red-500 ml-2">
+                                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                                    </svg>
+                                </button>
+                            </li>
+                        <% end %>
+                    <% end %>
+                </ul>
+            </div>
+        </div>
+    </main>
+    <script type="module" src="<%= asset_path 'fridge.js' %>"></script>
+    <script type="module" src="<%= asset_path 'ingredients.js' %>"></script>
+</body>

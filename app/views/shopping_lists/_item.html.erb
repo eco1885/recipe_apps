@@ -1,0 +1,26 @@
+<%# app/views/shopping_lists/_item.html.erb %>
+<%# item: ShoppingListItemオブジェクト %>
+
+<li class="flex justify-between items-center bg-gray-50 p-4 rounded-xl shadow-sm transition duration-150 ease-in-out hover:bg-gray-100" data-item-id="<%= item.id %>">
+    <div class="flex items-center space-x-4 w-full">
+        <input type="checkbox" id="item-<%= item.id %>" 
+               class="item-checkbox form-checkbox h-5 w-5 text-[#d12255] border-gray-300 rounded focus:ring-[#d12255]" 
+               <%= 'checked' if item.is_checked %>
+        >
+        
+        <%# チェック状態に応じてスタイルを変更 %>
+        <label for="item-<%= item.id %>" class="item-text text-lg font-medium text-gray-800 flex-grow cursor-pointer 
+               <%= 'line-through text-gray-500' if item.is_checked %>">
+            <%= item.ingredient_name %> 
+            <% if item.quantity.present? && item.quantity > 0 %>
+                <span class="text-sm font-normal text-gray-600">(<%= item.quantity.to_i %> <%= item.unit %>)</span>
+            <% end %>
+        </label>
+    </div>
+    
+    <%# 削除ボタン %>
+    <%= button_to '削除', shopping_list_item_path(item), 
+        method: :delete, 
+        data: { turbo_confirm: "「#{item.ingredient_name}」をリストから削除しますか？" },
+        class: 'text-gray-400 hover:text-red-500 transition duration-200' %>
+</li>

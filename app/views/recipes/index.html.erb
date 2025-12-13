@@ -1,0 +1,120 @@
+<%# app/views/recipes/index.html.erb %>
+
+<div class="flex flex-col items-center w-full pt-6">
+
+    <%# 検索フォーム (レシピ検索) %>
+    <div class="w-full max-w-2xl bg-white rounded-3xl shadow-xl p-6 sm:p-8 mb-8 border border-gray-50">
+        <%= form_with url: recipes_results_path, method: :get, local: true, html: { 
+            id: "search-form", 
+            data: { 
+                fridge_ingredients: @fridge_ingredients.to_json 
+            } 
+        } do |f| %>
+
+            <div class="space-y-6">
+                <div class="grid grid-cols-2 gap-4">
+                    <%# 料理の種類 %>
+                    <div class="relative">
+                        <label for="cuisine-type" class="block text-xs font-bold text-gray-500 mb-1">ジャンル</label>
+                        <select id="cuisine-type" name="cuisine_type" class="block w-full rounded-xl border-gray-200 bg-gray-50 py-2.5 px-3 text-sm focus:border-[#d12255] focus:ring-[#d12255]">
+                            <option value="">指定なし</option>
+                            <option value="和食">和食</option>
+                            <option value="洋食">洋食</option>
+                            <option value="中華">中華</option>
+                            <option value="イタリアン">イタリアン</option>
+                            <option value="エスニック">エスニック</option>
+                            <option value="その他">その他</option>
+                        </select>
+                    </div>
+
+                    <%# 人数 %>
+                    <div class="relative">
+                        <label for="servings" class="block text-xs font-bold text-gray-500 mb-1">人数</label>
+                        <select id="servings" name="servings" class="block w-full rounded-xl border-gray-200 bg-gray-50 py-2.5 px-3 text-sm focus:border-[#d12255] focus:ring-[#d12255]">
+                            <option value="1" selected>1人前</option>
+                            <option value="2">2人前</option>
+                            <option value="3">3人前</option>
+                            <option value="4">4人前</option>
+                            <option value="5">5人前</option>
+                            <option value="6">6人前</option>
+                        </select>
+                    </div>
+                </div>
+
+                <%# 冷蔵庫連携 %>
+                <% if user_signed_in? %>
+                    <div class="flex items-center space-x-3 p-3 border border-[#f7d8e2] bg-[#fff0f5] rounded-xl cursor-pointer hover:bg-[#ffe4ea] transition" onclick="document.getElementById('use-fridge-ingredients').click()">
+                        <input type="checkbox" id="use-fridge-ingredients" class="h-5 w-5 text-[#d12255] border-gray-300 rounded focus:ring-[#d12255]">
+                        <label for="use-fridge-ingredients" class="text-sm font-bold text-gray-700 select-none cursor-pointer">
+                            <span class="text-[#d12255]">冷蔵庫の食材</span>（<%= @fridge_ingredients.count %>種）も含める
+                        </label>
+                    </div>
+                <% end %>
+
+                <%# キーワード入力 %>
+                <div class="relative">
+                    <div class="flex items-center bg-gray-50 border border-gray-200 rounded-full px-4 py-3 focus-within:ring-2 focus-within:ring-[#d12255] focus-within:border-transparent transition">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+                        </svg>
+                        <input type="text" id="recipe-search-input" name="search_word" class="bg-transparent flex-1 appearance-none border-none w-full text-gray-700 py-1 px-3 leading-tight focus:outline-none placeholder-gray-400" placeholder="料理名・食材名で検索...">
+                    </div>
+                </div>
+
+                <%# 選択済みチップ %>
+                <div id="selected-ingredients-list" class="flex flex-wrap gap-2 min-h-[2rem]"></div>
+
+                <button type="submit" class="w-full bg-gradient-to-r from-[#d12255] to-[#f799c9] text-white font-bold py-3.5 px-6 rounded-full shadow-lg shadow-pink-200 transition duration-300 transform hover:scale-[1.02] active:scale-95 cursor-pointer">
+                    レシピを検索する
+                </button>
+            </div>
+        <% end %>
+    </div>
+
+    <%# 食材選択エリア %>
+    <div class="w-full max-w-5xl px-2">
+        
+        <%# カテゴリタブ %>
+        <div class="flex border-b border-gray-200 mb-4 space-x-2 overflow-x-auto pb-1 scrollbar-hide">
+            <% categories = ['野菜', '肉', '魚介', '卵・大豆製品', '加工食品', '乳製品', '穀物', '調味料', 'スパイス', '海藻・乾物', '果物', 'その他'] %>
+            <% categories.each do |cat| %>
+                <button class="tab-btn py-2 px-4 whitespace-nowrap text-sm font-medium text-gray-500 border-b-2 border-transparent hover:text-[#d12255] transition duration-200" data-category="<%= cat %>">
+                    <%= cat %>
+                </button>
+            <% end %>
+        </div>
+
+        <%# ★追加: 食材フィルター入力欄と音声入力ボタン %>
+        <div class="relative w-full max-w-md mx-auto mb-6">
+            <div class="flex items-center bg-white border-2 border-[#f7d8e2] rounded-full px-4 py-2 focus-within:border-[#d12255] focus-within:ring-2 focus-within:ring-[#d12255] focus-within:ring-opacity-20 transition shadow-sm">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-gray-400 mr-2" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M3 4a1 1 0 011-1h16a1 1 0 011 1v2.586a1 1 0 01-.293.707l-6.414 6.414a1 1 0 00-.293.707V17l-4 4v-6.586a1 1 0 00-.293-.707L3.293 7.293A1 1 0 013 6.586V4z" />
+                </svg>
+                <input type="text" id="ingredient-filter-input" class="bg-transparent flex-1 appearance-none border-none text-gray-700 py-1 leading-tight focus:outline-none placeholder-gray-400" placeholder="リスト内の食材を絞り込み...">
+                
+                <%# 音声入力ボタン %>
+                <button type="button" id="voice-search-btn" class="ml-2 text-gray-400 hover:text-[#d12255] focus:outline-none transition p-1 rounded-full hover:bg-gray-100" title="音声で入力">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 11a7 7 0 01-7 7m0 0a7 7 0 01-7-7m7 7v4m0 0H8m4 0h4m-4-8a3 3 0 01-3-3V5a3 3 0 116 0v6a3 3 0 01-3 3z" />
+                    </svg>
+                </button>
+            </div>
+        </div>
+
+        <%# グリッド %>
+        <div id="ingredient-grid" class="grid grid-cols-3 sm:grid-cols-4 md:grid-cols-5 lg:grid-cols-6 gap-3 sm:gap-4 pb-8 min-h-[200px]">
+            <div class="col-span-full text-center text-gray-400 py-10">
+                読み込み中...
+            </div>
+        </div>
+    </div>
+</div>
+
+<script>
+    // データをグローバル変数にセット
+    window.ingredientData = <%= @ingredient_data_json.html_safe %>;
+    window.countableIngredientsWithUnits = {}; 
+    window.nonCountableIngredients = <%= raw @always_have_seasonings.to_json %>;
+</script>
+
+<script src="<%= asset_path 'index.js' %>" defer></script>

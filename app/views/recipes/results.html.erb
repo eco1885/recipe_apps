@@ -1,0 +1,137 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <title>レシピ検索結果</title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fffaf0; /* トップページと統一 */
+        }
+        .recipe-card-animation {
+            transition: transform 0.3s ease-in-out, box-shadow 0.3s ease-in-out;
+        }
+        .recipe-card-animation:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 20px rgba(0, 0, 0, 0.1);
+        }
+        .no-results-box {
+            background-color: #fff9f7;
+            border: 2px dashed #fcd34d;
+        }
+    </style>
+</head>
+<body class="bg-[#fffaf0] flex flex-col min-h-screen">
+    <main class="flex-grow flex flex-col items-center p-4 overflow-auto">
+        <div class="container mx-auto px-4 py-8">
+            <div class="mb-8">
+                <a href="<%= recipes_path %>" class="text-gray-500 hover:text-gray-700 transition duration-200 flex items-center text-sm sm:text-base font-semibold">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+                    </svg>
+                    トップに戻る
+                </a>
+            </div>
+
+            <%# -------------------------------------------------------- %>
+            <%# レシピリストとページタイトルを動的に決定 %>
+            <%# -------------------------------------------------------- %>
+            <%
+              if controller_name == 'favorites' && action_name == 'index'
+                # 【★修正箇所: お気に入りページでは、チェック結果に関係なくすべてのお気に入りレシピ(@favorite_recipes)を表示する★】
+                recipes_to_display = @favorite_recipes || []
+                
+                page_title = 'お気に入りレシピ一覧'
+                
+                # 詳細ページに渡すための冷蔵庫の中身と人数をControllerから取得
+                link_ingredients = @fridge_ingredients_for_link || []
+                link_servings = @servings_for_link || 1
+              
+              else
+                # RecipesControllerのロジック
+                # 検索結果と部分一致の結果を結合して表示
+                recipes_to_display = (@perfect_match_recipes || []) + (@partial_match_recipes || []).map { |data| data[:recipe] }
+                recipes_to_display = recipes_to_display.uniq { |recipe| recipe.id }
+                
+                page_title = '検索結果'
+                if params[:search_word].present?
+                  page_title = "「#{params[:search_word]}」の検索結果"
+                end
+                
+                # 詳細ページに渡すためのパラメータをURLから取得
+                link_ingredients = params[:ingredients]
+                link_servings = @servings
+              end
+            %>
+
+            <h1 class="text-3xl font-extrabold text-[#d12255] mb-6 text-center"><%= page_title %></h1>
+
+            <%# -------------------------------------------------------- %>
+            <%# レシピカード一覧の表示 %>
+            <%# -------------------------------------------------------- %>
+            <% if recipes_to_display.present? %>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
+                    <% recipes_to_display.each do |recipe| %>
+                        <%# 部分一致データが存在するか確認 %>
+                        <% is_partial_match = (@partial_match_recipes || []).any? { |r| r[:recipe].id == recipe.id } %>
+                        <div class="bg-white rounded-3xl shadow-xl overflow-hidden recipe-card-animation relative">
+                            
+                            <%# ★リンク生成のロジック: 冷蔵庫の中身（link_ingredients）を渡す - この形式がJSONの配列を渡す標準的な方法です %>
+                            <a href="/recipes/<%= recipe.id %>?<%= { servings: link_servings, ingredients: link_ingredients, search_word: params[:search_word] }.to_query %>" class="block h-full">
+                            
+                                <img class="w-full h-48 object-cover" src="<%= recipe.image %>" alt="<%= recipe.title %>">
+                                
+                                <div class="p-6">
+                                    <h2 class="text-xl font-bold text-gray-800 mb-2"><%= recipe.title %></h2>
+                                    <p class="text-gray-600 text-sm mb-4"><%= truncate(recipe.description, length: 60) %></p>
+                                    
+                                    <%# 【★修正箇所: 材料判定の表示ロジックを常に実行する（FavoritesControllerでデータを生成済みのため）★】 %>
+                                    <% if is_partial_match %>
+                                        <% partial_data = (@partial_match_recipes || []).find { |r| r[:recipe].id == recipe.id } %>
+                                        <p class="text-red-500 text-sm font-semibold">
+                                            材料が一部不足しています
+                                        </p>
+                                        <p class="text-red-400 text-xs mt-1">
+                                            足りない材料: 
+                                            <% partial_data[:missing_ingredients].each do |item| %>
+                                                <%= item[:name] %><% if item[:missing_quantity].present? && item[:missing_quantity] > 0 %>（<%= number_with_precision(item[:missing_quantity], precision: 1) %><%= item[:unit] %>）<% end %><br>
+                                            <% end %>
+                                        </p>
+                                    <% else %>
+                                        <p class="text-green-500 text-sm font-semibold">
+                                            材料はすべて揃っています
+                                        </p>
+                                    <% end %>
+                                </div>
+                            </a>
+                        </div>
+                    <% end %>
+                </div>
+            <% else %>
+                <%# -------------------------------------------------------- %>
+                <%# レシピが見つからなかった場合の表示 %>
+                <%# -------------------------------------------------------- %>
+                <div class="flex flex-col items-center justify-center text-center p-8 no-results-box rounded-3xl shadow-md">
+                    <svg xmlns="http://www.w3.org/2000/svg" class="h-20 w-20 text-gray-300 mb-4" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="1">
+                        <path stroke-linecap="round" stroke-linejoin="round" d="M12 9v2m0 4h.01m-6.938-7.562a1 1 0 011.396.904l.583 3.656a1 1 0 00.957.808h5.132a1 1 0 00.957-.808l.583-3.656a1 1 0 011.396-.904l.115.061A1.002 1.002 0 0119 7.747v6.505a1.002 1.002 0 01-1.396.904l-.115-.061a.999.999 0 01-.904-1.396l-.583-3.656a.999.999 0 00-.957-.808h-5.132a.999.999 0 00-.957.808l-.583 3.656a.999.999 0 01-.904 1.396l-.115.061A1.002 1.002 0 015 14.253V7.747a1.002 1.002 0 011.396-.904l.115.061z" />
+                    </svg>
+                    <p class="text-xl font-bold text-gray-600 mb-2">レシピが見つかりませんでした</p>
+                    <p class="text-gray-500">
+                        すべての材料が揃っているレシピ、または不足材料の少ないレシピがありませんでした。<br>
+                        冷蔵庫の中身を変えて、もう一度検索してみてください。
+                    </p>
+                </div>
+            <% end %>
+        </div>
+    </main>
+    <footer class="p-4 text-center text-gray-500 text-sm">
+        <p>© 2024 Recipe App</p>
+    </footer>
+</body>
+</html>

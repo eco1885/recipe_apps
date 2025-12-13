@@ -1,0 +1,66 @@
+<%# app/views/excluded_ingredients/index.html.erb (新規作成) %>
+
+<% content_for :title, "除外食材リスト" %>
+
+<div class="container mx-auto p-4 max-w-2xl">
+  <h1 class="text-3xl font-bold text-[#d12255] mb-6">除外食材リスト</h1>
+  <p class="text-gray-600 mb-8">嫌いな食材やアレルギー食材を登録すると、レシピ検索結果から自動的に除外されます。</p>
+
+  <%# Flashメッセージの表示 %>
+  <% if flash[:notice] %>
+    <div class="bg-green-100 border border-green-400 text-green-700 px-4 py-3 rounded relative mb-4" role="alert">
+      <%= flash[:notice] %>
+    </div>
+  <% end %>
+  <% if flash[:alert] %>
+    <div class="bg-red-100 border border-red-400 text-red-700 px-4 py-3 rounded relative mb-4" role="alert">
+      <%= flash[:alert] %>
+    </div>
+  <% end %>
+  
+  <div class="bg-white p-6 rounded-xl shadow-lg mb-8">
+    <h2 class="text-xl font-semibold mb-4 border-b pb-2">新規登録</h2>
+    
+    <%# フォーム - ★【修正】URLを user_excluded_ingredients_path(@user) に変更 %>
+    <%= form_with model: @excluded_ingredient, url: user_excluded_ingredients_path(@user), local: true, class: "space-y-4" do |f| %>
+      
+      <%# 食材名（Ingredient Name） %>
+      <div>
+        <%= f.label :ingredient_name, "食材名", class: "block text-sm font-medium text-gray-700" %>
+        <%# ingredient_nameはモデルに存在しないため、f.text_fieldではなくtext_field_tagを使用 %>
+        <%= text_field_tag 'excluded_ingredient[ingredient_name]', nil, required: true, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-[#d12255] focus:ring-[#d12255]", placeholder: "例: ピーマン" %>
+      </div>
+
+      <%# 除外理由（Reason） %>
+      <div>
+        <%= f.label :reason, "除外理由", class: "block text-sm font-medium text-gray-700" %>
+        <%= f.select :reason, ExcludedIngredient::REASONS, { prompt: "選択してください" }, required: true, class: "mt-1 block w-full border-gray-300 rounded-md shadow-sm focus:border-[#d12255] focus:ring-[#d12255]" %>
+      </div>
+
+      <%= f.submit "リストに追加", class: "w-full bg-[#d12255] text-white font-bold py-2 px-4 rounded-md hover:bg-red-700 transition duration-200 cursor-pointer" %>
+    <% end %>
+  </div>
+
+  <div class="bg-white p-6 rounded-xl shadow-lg">
+    <h2 class="text-xl font-semibold mb-4 border-b pb-2">登録済みの除外食材 (<%= @excluded_ingredients.count %>件)</h2>
+    
+    <% if @excluded_ingredients.any? %>
+      <ul class="divide-y divide-gray-200">
+        <% @excluded_ingredients.each do |item| %>
+          <li class="py-3 flex justify-between items-center">
+            <span class="text-lg font-medium text-gray-800">
+              <%= item.ingredient.name %> 
+              <span class="ml-2 text-sm px-2 py-0.5 rounded-full <%= item.reason == 'アレルギー' ? 'bg-red-100 text-red-700' : 'bg-yellow-100 text-yellow-700' %>">
+                <%= item.reason %>
+              </span>
+            </span>
+            <%# 削除ボタン - URLはネストされていない excluded_ingredient_path(item) のままでOK %>
+            <%= button_to "削除", excluded_ingredient_path(item), method: :delete, data: { turbo_confirm: "#{item.ingredient.name} を削除しますか？" }, class: "text-sm text-gray-500 hover:text-red-600 transition duration-200" %>
+          </li>
+        <% end %>
+      </ul>
+    <% else %>
+      <p class="text-gray-500 text-center py-4">現在、除外食材は登録されていません。</p>
+    <% end %>
+  </div>
+</div>

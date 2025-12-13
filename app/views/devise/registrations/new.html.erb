@@ -1,0 +1,72 @@
+<div class="bg-[#fffaf0] flex flex-col items-center justify-center min-h-screen p-4 sm:p-6 lg:p-8">
+  <div class="w-full max-w-md bg-white rounded-3xl shadow-xl p-8 sm:p-10 md:p-12">
+
+    <div class="text-center mb-8">
+      <h2 class="text-3xl font-bold text-gray-800 mb-1">
+        新規会員登録
+      </h2>
+      <p class="text-gray-500">簡単なステップでアカウントを作成</p>
+    </div>
+
+    <%= form_for(resource, as: resource_name, url: registration_path(resource_name), html: { class: "space-y-6" }) do |f| %>
+      <%= render "devise/shared/error_messages", resource: resource %>
+      
+      <%# --- ユーザー名（必要に応じて追加） --- %>
+      <% if resource.respond_to?(:name) %>
+        <div>
+          <%= f.label :name, "ユーザー名", class: "block text-sm font-medium text-gray-700 mb-1" %>
+          <%= f.text_field :name, autofocus: true, autocomplete: "name", required: true, 
+            class: "w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" %>
+        </div>
+      <% end %>
+
+      <%# --- ニックネーム --- %>
+      <div>
+        <%= f.label :nickname, "ニックネーム", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.text_field :nickname, autocomplete: "nickname", required: true, 
+          class: "w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" %>
+      </div>
+
+      <%# --- メールアドレス --- %>
+      <div>
+        <%= f.label :email, class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.email_field :email, autocomplete: "email", required: true, 
+          class: "w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" %>
+      </div>
+
+      <%# --- パスワード --- %>
+      <div>
+        <%= f.label :password, class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.password_field :password, autocomplete: "new-password", required: true,
+          class: "w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" %>
+        <% if @minimum_password_length %>
+          <p class="text-xs text-gray-500 mt-1">
+            <span class="font-medium text-gray-700">(<%= @minimum_password_length %> 文字以上)</span>
+          </p>
+        <% end %>
+      </div>
+
+      <%# --- パスワード確認 --- %>
+      <div>
+        <%= f.label :password_confirmation, "パスワード（確認用）", class: "block text-sm font-medium text-gray-700 mb-1" %>
+        <%= f.password_field :password_confirmation, autocomplete: "new-password", required: true,
+          class: "w-full px-4 py-3 border border-gray-300 rounded-xl shadow-sm focus:ring-indigo-500 focus:border-indigo-500 transition duration-150" %>
+      </div>
+
+      <%# --- サインアップボタン --- %>
+      <div class="actions">
+        <%= f.submit "登録する", class: "w-full flex justify-center py-3 px-4 border border-transparent rounded-xl shadow-md text-base font-semibold text-white bg-[#d12255] hover:bg-rose-600 focus:outline-none focus:ring-2 focus:ring-offset-2 focus:ring-indigo-500 transition duration-200 cursor-pointer" %>
+      </div>
+    <% end %>
+
+    <%# --- リンク集 --- %>
+    <%= render "devise/shared/links" %>
+  </div>
+</div>
+
+<style>
+    @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+    body {
+        font-family: 'Inter', sans-serif;
+    }
+</style>

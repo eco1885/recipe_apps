@@ -1,0 +1,282 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <title>レシピ詳細</title>
+    <%= csrf_meta_tags %>
+    <%= csp_meta_tag %>
+    <link href="https://cdn.jsdelivr.net/npm/tailwindcss@2.2.19/dist/tailwind.min.css" rel="stylesheet">
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap" rel="stylesheet">
+</head>
+    <style>
+        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700&display=swap');
+        body {
+            font-family: 'Inter', sans-serif;
+            background-color: #fffaf0;
+        }
+    </style>
+</head>
+<body class="bg-[#fffaf0] flex flex-col min-h-screen">
+  <main class="flex-grow flex flex-col items-center p-4 sm:p-6 lg:p-8">
+    <div class="w-full max-w-4xl bg-white rounded-3xl shadow-xl p-6 sm:p-8 md:p-12 mb-8 relative">
+      <a href="<%= request.referer || recipes_path %>" class="absolute top-4 left-4 md:top-6 md:left-6 text-gray-500 hover:text-gray-700 transition duration-200 flex items-center text-sm sm:text-base font-semibold">
+        <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 sm:h-5 sm:w-5 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+          <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 19l-7-7 7-7" />
+        </svg>
+        <span>一覧に戻る</span>
+      </a>
+
+    <%# 投稿者である場合にのみ編集・削除リンクを表示 %>
+    <% if user_signed_in? && @recipe.user == current_user %>
+      <div class="absolute top-4 right-4 flex space-x-2">
+        <%= link_to edit_recipe_path(@recipe), class: "p-2 bg-indigo-50 text-indigo-600 rounded-full hover:bg-indigo-100 transition duration-200" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M11 5H6a2 2 0 00-2 2v11a2 2 0 002 2h11a2 2 0 002-2v-5m-1.414-9.414a2 2 0 112.828 2.828L11.828 15H9v-2.828l8.586-8.586z" /></svg>
+        <% end %>
+        <%= button_to @recipe, method: :delete, data: { confirm: '本当にこのレシピを削除しますか？' }, class: "p-2 bg-red-50 text-red-600 rounded-full hover:bg-red-100 transition duration-200" do %>
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor"><path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" /></svg>
+        <% end %>
+      </div>
+    <% end %>
+
+      <div class="mb-6 mt-12 md:mt-0">
+        <img src="<%= @recipe.image %>" alt="<%= @recipe.title %>" class="rounded-2xl shadow-md w-full h-auto">
+      </div>
+
+      <%# ★【修正箇所】タイトルとボタンを横並びにして中央寄せにするブロック★ %>
+      <div class="text-center mb-6">
+        <div class="flex items-center justify-center">
+          <h1 class="text-3xl sm:text-4xl font-bold text-gray-800 mb-2 leading-tight">
+            <%= @recipe.title %>
+          </h1>
+          
+          <%# 【お気に入りボタン】 %>
+          <% if user_signed_in? %>
+            <% favorite = current_user.favorites.find_by(recipe: @recipe) %>
+            <%# ml-4: 左にマージン、-mt-1: 縦方向の微調整 %>
+            <div class="ml-4 -mt-1">
+              <% if favorite %>
+                <%# お気に入り解除ボタン (赤く塗りつぶし) %>
+                <%= button_to recipe_favorite_path(@recipe), method: :delete, class: "p-1 rounded-full text-[#d12255] hover:bg-gray-100 transition duration-200", data: { turbo_frame: "_top" } do %>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 fill-current" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                <% end %>
+              <% else %>
+                <%# お気に入り登録ボタン (グレーの枠線) %>
+                <%= button_to recipe_favorite_path(@recipe), method: :post, class: "p-1 rounded-full text-gray-400 hover:text-[#d12255] hover:bg-gray-100 transition duration-200", data: { turbo_frame: "_top" } do %>
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4.318 6.318a4.5 4.5 0 000 6.364L12 20.364l7.682-7.682a4.5 4.5 0 00-6.364-6.364L12 7.636l-1.318-1.318a4.5 4.5 0 00-6.364 0z" />
+                  </svg>
+                <% end %>
+              <% end %>
+            </div>
+          <% end %>
+        </div>
+        
+        <div class="flex justify-center items-center space-x-4 text-gray-500 text-sm mb-4">
+          <% if @recipe.cook_time.present? %>
+            <span class="flex items-center">
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8v4l3 3m6-3a9 9 0 11-18 0 9 9 0 0118 0z" />
+              </svg>
+              <%= @recipe.cook_time %>分
+            </span>
+          <% end %>
+          
+          <%# 【修正箇所】人前を静的な表示から動的なセレクトボックスに置き換え %>
+          <span class="flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mr-1" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20v-4m-7 4v-4m-7 4v-4" />
+              <path d="M19 12l-7-7-7 7" />
+              <path d="M12 5l-7 7m7-7l7 7" />
+            </svg>
+            <select id="servings-select" class="bg-white border border-gray-300 rounded-lg shadow-sm px-2 py-1 text-base text-gray-500 focus:ring-indigo-500 focus:border-indigo-500">
+                <% (1..6).each do |s| %>
+                    <option value="<%= s %>" <%= 'selected' if s == @servings %>>
+                        <%= s %>人前
+                    </option>
+                <% end %>
+            </select>
+          </span>
+
+        </div>
+
+        <%
+          # URLのクエリパラメータからユーザーの選択食材リストを取得
+          user_ingredients = params[:ingredients].present? ? params[:ingredients].map(&:downcase) : []
+          # レシピに必要な全食材のリストを取得
+          required_ingredients = @recipe.ingredients.map(&:name).map(&:downcase)
+          
+          # 不足している食材を計算
+          missing_ingredients = (required_ingredients - user_ingredients)
+        %>
+        
+        <% if @is_full_match %>
+          <div class="inline-block bg-[#eaf4e5] text-[#4caf50] px-4 py-2 rounded-full font-semibold text-sm shadow-sm transition-transform duration-300 transform hover:scale-105">
+            材料はすべて揃っています
+          </div>
+        <% else %>
+          <div class="inline-block bg-[#feefd1] text-[#f59e0b] px-4 py-2 rounded-full font-semibold text-sm shadow-sm transition-transform duration-300 transform hover:scale-105">
+            あと一歩！ 足りない食材: 
+            <% @missing_ingredients.each do |item| %>
+              <%= item[:name] %><% if item[:missing_quantity].present? && item[:missing_quantity] > 0 %>（<%= number_with_precision(item[:missing_quantity], precision: 1) %><%= item[:unit] %>）<% end %><br>
+            <% end %>
+          </div>
+        <% end %>
+      </div>
+      <%# ▲タイトルと中央寄せブロック終了 %>
+
+      <p class="text-base text-gray-700 mb-4 leading-relaxed text-center max-w-2xl mx-auto">
+        <%= @recipe.description %>
+      </p>
+
+      <%
+        total_calories = 0
+        total_protein = 0
+        total_fat = 0
+        total_carbs = 0
+
+        @recipe.recipe_ingredients.each do |ri|
+          ingredient = ri.ingredient
+          # 【修正箇所】ri.quantity_per_serving -> ri.quantity
+          if ri.quantity.present?
+            # 単位が'g'の場合はそのままグラム数として扱う
+            if ri.unit == 'g'
+              total_grams = ri.quantity * @servings
+            # 単位が'g'以外の場合は、unit_gを使ってグラムに換算
+            elsif ingredient.unit_g.present?
+              total_grams = ri.quantity * @servings * ingredient.unit_g
+            # どちらも未定義の場合は計算に含めない
+            else
+              total_grams = 0
+            end
+
+            total_calories += (total_grams * (ingredient.calories_per_100g || 0)) / 100
+            total_protein += (total_grams * (ingredient.protein_per_100g || 0)) / 100
+            total_fat += (total_grams * (ingredient.fat_per_100g || 0)) / 100
+            total_carbs += (total_grams * (ingredient.carbs_per_100g || 0)) / 100
+          end
+        end
+      %>
+      <% unless total_calories == 0 && total_protein == 0 && total_fat == 0 && total_carbs == 0 %>
+        <div class="text-center text-sm text-gray-500 mb-8 p-4 bg-gray-50 rounded-lg">
+          <p class="font-bold text-gray-700 mb-2">栄養素情報 (合計):</p>
+          <p>
+            カロリー: **<%= number_with_precision(total_calories, precision: 1) %>kcal** |
+            タンパク質: **<%= number_with_precision(total_protein, precision: 1) %>g** |
+            脂質: **<%= number_with_precision(total_fat, precision: 1) %>g** |
+            炭水化物: **<%= number_with_precision(total_carbs, precision: 1) %>g**
+          </p>
+        </div>
+      <% end %>
+
+      <div class="grid grid-cols-1 md:grid-cols-2 gap-8">
+        <div>
+          <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 8c1.657 0 3 .895 3 2s-1.343 2-3 2-3 .895-3 2-1.343 2-3 2h6m-6 2c1.657 0 3 .895 3 2s-1.343 2-3 2-3 .895-3 2h6" />
+            </svg>
+            材料
+          </h2>
+          <ul class="list-disc list-inside space-y-2 text-gray-600">
+            <%
+              # 何人前かによる分量調整の係数を計算
+              quantity_factor = @servings.to_f / (@recipe.servings || 1).to_f
+            %>
+            <% @recipe.recipe_ingredients.each do |ri| %>
+              <li>
+                <%= ri.ingredient.name %>
+                <% if ri.quantity.present? %>
+                  <span class="text-sm text-gray-500">
+                    <%
+                      # 食材名に"肉"が含まれている場合、単位を"g"に強制
+                      display_unit = ri.ingredient.name.include?('肉') ?
+                      'g' : ri.unit
+                    %>
+                    （<%= number_with_precision(ri.quantity * quantity_factor, precision: 1) %><%= display_unit %>）
+                  </span>
+                <% end %>
+              </li>
+            <% end %>
+          </ul>
+        </div>
+
+        <div>
+          <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-indigo-500" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 14l9-5-9-5-9 5 9 5z" />
+              <path d="M12 14l6.16-3.422a12.083 12.083 0 01.78-2.618M12 14l-6.16-3.422a12.083 12.083 0 01-.78-2.618m16.516 6.088c1.144-.755 1.556-2.091.951-3.131a1.996 1.996 0 00-1.847-1.123h-8.88a1.996 1.996 0 00-1.847 1.123c-.605 1.04-.193 2.376.951 3.131l.718.475a2.004 2.004 0 01.617 2.235 2.004 2.004 0 001.218 2.228l.21.117m6.712-7.39a2.004 2.004 0 00-2.228-1.218l-1.474.743" />
+            </svg>
+            作り方
+          </h2>
+          <div class="text-gray-600 space-y-4">
+    
+            <%# 【修正箇所】@recipe.instructions（複数形）を使用します %>
+            <% @recipe.instructions.split('。').each_with_index do |step_text, index| %>
+              <div class="flex items-start">
+                <span class="mr-4 mt-1 font-bold text-lg text-indigo-500"><%= index + 1 %>.</span>
+                <div class="flex-1">
+                  <p><%= step_text.strip %>。</p>
+                </div>
+      
+              </div>
+            <% end %>
+          </div>
+        </div>
+        <div class="mt-8">
+          <h2 class="text-2xl font-bold text-gray-800 mb-4 flex items-center">
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 mr-2 text-[#d12255]" fill="none" viewBox="0 0 24 24" stroke="currentColor" stroke-width="2">
+           
+            <path stroke-linecap="round" stroke-linejoin="round" d="M3 3h2l.4 2M7 13h10l4-8H5.4M7 13L5.4 5M7 13l-2.293 2.293c-.63.63-.184 1.707.707 1.707H17m0 0a2 2 0 100 4 2 2 0 000-4zm-8 2a2 2 0 11-4 0 2 2 0 014 0z" />
+            </svg>
+            買い物メモ
+          </h2>
+          
+          <p class="text-sm text-gray-600 mb-4">
+        
+            このレシピに必要な、持っていない材料を買い物メモに追加できます。
+          </p>
+
+          <button id="add-to-shopping-list-btn" class="bg-[#d12255] text-white font-bold py-3 px-6 rounded-2xl shadow-lg hover:bg-rose-600 transition duration-300 transform hover:scale-105">
+            不足材料を買い物メモに追加
+          </button>
+        </div>
+
+        <div id="shopping-list-area" class="mt-8 p-6 bg-gray-50 rounded-2xl shadow-inner">
+          <h3 class="text-lg font-bold text-gray-700 mb-4">マイ買い物メモ</h3>
+     
+          <ul id="shopping-list-items" class="space-y-2">
+          </ul>
+          <p id="shopping-list-empty-state" class="text-gray-400 text-center py-8">買い物メモは空です</p>
+        </div>
+
+        <%= javascript_include_tag "shopping_list", "data-turbo-track": "reload", defer: true %>
+
+        <script>
+          const missingIngredientsData = <%= raw @shopping_list_data %>;
+
+          // 【追加】人前変更時のページリロード処理
+          document.addEventListener('DOMContentLoaded', () => {
+              const servingsSelect = document.getElementById('servings-select');
+              
+              if (servingsSelect) {
+                servingsSelect.addEventListener('change', (event) => {
+                  const newServings = event.target.value;
+                  
+                  const url = new URL(window.location.href);
+                  
+                  // URLのservingsパラメータを更新
+                  url.searchParams.set('servings', newServings);
+                  
+                  // ページをリロードして材料を再計算
+                  window.location.href = url.toString();
+                });
+              }
+          });
+        </script>
+      </div>
+    </div>
+  </main>
+</body>
+</html>
